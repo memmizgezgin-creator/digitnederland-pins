@@ -12,12 +12,12 @@ STATE = os.path.join(HERE, "seen.json")
 OUT = os.path.join(HERE, "out")
 UA = "Mozilla/5.0 (compatible; jobs-watcher/1.0)"
 
-SKIP_TITLE = re.compile(r"looking for (work|projects|clients|opportunit)|available for (hire|work|projects)|hire me|\\bi (can )?(build|offer|provide|help)\\b|offering|my services|freelancer available|open to work", re.I)
+SKIP_TITLE = re.compile(r"looking for (work|projects|clients|opportunit)|available for (hire|work|projects)|hire me|\bi (can )?(build|offer|provide|help)\b|offering|my services|freelancer available|open to work", re.I)
 SKIP_TEXT = re.compile(
     r"commission[- ]only|commission based|rev(enue)?[- ]?share|profit[- ]?share|equity only|unpaid|volunteer|"
     r"\bintern(ship)?\b|for (my )?portfolio|no budget|pay(ment)? (on|after) (results|sales)|performance[- ]based only|"
     r"us[- ]only|u\.s\. only|usa only|must (be|reside|live) (located )?in the (us|usa|u\.s\.)|us[- ]based only|"
-    r"(?<!no )(?<!not )(?<!without )(?<!non-)\\b(on[- ]?site|in[- ]office)\\b(?! (work )?(is )?(not )?(required|needed|necessary))|(?<!no )(?<!not )\\brelocat(e|ion)\\b(?! (is )?(not )?(required|needed|necessary))", re.I)
+    r"(?<!no )(?<!not )(?<!without )(?<!non-)\b(on[- ]?site|in[- ]office)\b(?! (work )?(is )?(not )?(required|needed|necessary))|(?<!no )(?<!not )\brelocat(e|ion)\b(?! (is )?(not )?(required|needed|necessary))", re.I)
 PAY = re.compile(r"[$€£]\s?\d|\d\s?(usd|eur|gbp)|per hour|/\s?h(ou)?r|hourly|budget|paid|salary|retainer|fixed[- ]price|day rate|rate", re.I)
 
 def get(url, tries=3):
