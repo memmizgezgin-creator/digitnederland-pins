@@ -1,10 +1,9 @@
 {
-  "last_run_utc": "2026-12-13T06:46:00Z",
+  "last_run_utc": "2026-12-14T01:01:26Z",
   "seen_ids": [
     335386,
     334857,
     334379,
-    941,
     334323,
     334241,
     333076,
@@ -24,7 +23,8 @@
     326857,
     326558,
     325902,
-    325678
+    325678,
+    941
   ],
-  "last_run_note": "2026-12-13 06:46 UTC run: feed fresh (max id 335386), 1 new (335386 needs fluent Polish), 0 emailed."
+  "last_run_note": "max feed id 335386, new 0, relevant 0"
 }
