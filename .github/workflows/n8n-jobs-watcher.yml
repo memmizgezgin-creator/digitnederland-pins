@@ -28,11 +28,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue create --title "n8n jobs: ${{ steps.w.outputs.count }} new" --body-file n8n-watcher/out/new_jobs.md
+          # mention below triggers an email to the owner
+          N=$(gh issue list --limit 1 --json number -q ".[0].number"); gh issue comment "$N" --body "@memmizgezgin-creator new n8n jobs, see above."
       - name: Test issue
         if: github.event.inputs.test_issue == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "n8n watcher test" --body "Test notification. Close this issue."
+        run: gh issue create --title "n8n watcher test" --body "@memmizgezgin-creator test notification, close this issue."
       - name: Commit state
         run: |
           git config user.name "jobs-watcher"
