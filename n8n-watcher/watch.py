@@ -12,12 +12,12 @@ STATE = os.path.join(HERE, "seen.json")
 OUT = os.path.join(HERE, "out")
 UA = "Mozilla/5.0 (compatible; jobs-watcher/1.0)"
 
-SKIP_TITLE = re.compile(r"looking for (work|projects|clients|opportunit)|available for (hire|work|projects)|hire me|i (can )?(build|offer|provide|help)|offering|my services|freelancer available|open to work", re.I)
+SKIP_TITLE = re.compile(r"looking for (work|projects|clients|opportunit)|available for (hire|work|projects)|hire me|\\bi (can )?(build|offer|provide|help)\\b|offering|my services|freelancer available|open to work", re.I)
 SKIP_TEXT = re.compile(
     r"commission[- ]only|commission based|rev(enue)?[- ]?share|profit[- ]?share|equity only|unpaid|volunteer|"
     r"\bintern(ship)?\b|for (my )?portfolio|no budget|pay(ment)? (on|after) (results|sales)|performance[- ]based only|"
     r"us[- ]only|u\.s\. only|usa only|must (be|reside|live) (located )?in the (us|usa|u\.s\.)|us[- ]based only|"
-    r"on[- ]?site|in[- ]office|relocat", re.I)
+    r"(?<!no )(?<!not )(?<!without )(?<!non-)\\b(on[- ]?site|in[- ]office)\\b(?! (work )?(is )?(not )?(required|needed|necessary))|(?<!no )(?<!not )\\brelocat(e|ion)\\b(?! (is )?(not )?(required|needed|necessary))", re.I)
 PAY = re.compile(r"[$€£]\s?\d|\d\s?(usd|eur|gbp)|per hour|/\s?h(ou)?r|hourly|budget|paid|salary|retainer|fixed[- ]price|day rate|rate", re.I)
 
 def get(url, tries=3):
@@ -39,7 +39,18 @@ def main():
     st = json.load(open(STATE)) if os.path.exists(STATE) else {"seen_ids": []}
     seen = set(st.get("seen_ids", []))
     feed = get(f"{BASE}/c/jobs/13/l/latest.json?order=created&nocache={int(time.time())}")
-    topics = feed["topic_list"]["topics"]
+    topics = list(feed["topic_list"]["topics"])
+    more = feed["topic_list"].get("more_topics_url")
+    pages = 0
+    while more and pages < 4 and (not seen or min(t["id"] for t in topics) > max(seen - {941})):
+        more = more.replace("/l/latest?", "/l/latest.json?") if "/l/latest?" in more else more
+        url = more if more.startswith("http") else BASE + more
+        if ".json" not in url.split("?")[0]:
+            url = url.replace("?", ".json?", 1)
+        nxt = get(url)
+        topics += nxt["topic_list"]["topics"]
+        more = nxt["topic_list"].get("more_topics_url")
+        pages += 1
     ids = [t["id"] for t in topics if t["id"] != 941]
     if not ids:
         print("STALE FEED (empty)"); return 3
