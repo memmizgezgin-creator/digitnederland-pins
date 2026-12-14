@@ -1,0 +1,41 @@
+name: n8n jobs watcher
+on:
+  schedule:
+    - cron: "43 5 */2 * *"
+  workflow_dispatch:
+    inputs:
+      test_issue:
+        description: "Open a test issue to verify email delivery"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: n8n-jobs-watcher
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run watcher
+        id: w
+        run: python3 n8n-watcher/watch.py
+      - name: Open issue for new jobs
+        if: steps.w.outputs.count != '0' && steps.w.outputs.count != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "n8n jobs: ${{ steps.w.outputs.count }} new" --body-file n8n-watcher/out/new_jobs.md
+      - name: Test issue
+        if: github.event.inputs.test_issue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "n8n watcher test" --body "Test notification. Close this issue."
+      - name: Commit state
+        run: |
+          git config user.name "jobs-watcher"
+          git config user.email "jobs-watcher@users.noreply.github.com"
+          git add n8n-watcher/seen.json
+          git diff --cached --quiet || (git commit -m "n8n watcher state" && git push)
