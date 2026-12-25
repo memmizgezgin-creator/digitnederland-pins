@@ -1,6 +1,9 @@
 {
-  "last_run_utc": "2026-12-23T12:40:07Z",
+  "last_run_utc": "2026-12-25T12:35:26Z",
   "seen_ids": [
+    340078,
+    339972,
+    339879,
     339087,
     338456,
     337469,
@@ -34,5 +37,5 @@
     325678,
     941
   ],
-  "last_run_note": "max feed id 339087, new 2, relevant 1"
+  "last_run_note": "max feed id 340078, new 3, relevant 2"
 }
